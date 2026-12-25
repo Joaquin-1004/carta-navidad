@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Carta de Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #173f35;
+      --green-2: #28594b;
+      --cream: #f7f1e6;
+      --paper: #fffaf0;
+      --red: #b93232;
+      --gold: #d4ad62;
+      --ink: #4a3b31;
+      --line: #dcd3c4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: #26352f;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,.9), transparent 22rem),
+        linear-gradient(135deg, #edf1e8 0%, #f8f5ec 100%);
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      display: block;
+    }
+
+    .btn {
+      height: 46px;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--green);
+      color: white;
+      box-shadow: 0 9px 22px rgba(23,63,53,.18);
+    }
+    .btn-secondary {
+      background: #edf1ec;
+      color: var(--green);
+    }
+
+    .preview {
+      position: relative;
+      height: 100vh;
+      min-height: 620px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--scene, #dce8e2);
+      transition: background .35s;
+    }
+
+    .preview[data-theme="snow"] { --scene: #dfe8e7; --accent: #aabeb8; }
+    .preview[data-theme="forest"] { --scene: #b9cbbf; --accent: #173f35; }
+    .preview[data-theme="red"] { --scene: #d8c3bd; --accent: #b93232; }
+    .preview[data-theme="gold"] { --scene: #e7d8b6; --accent: #9d7837; }
+    .preview[data-theme="night"] { --scene: #9daebd; --accent: #17283b; }
+    .preview[data-theme="rose"] { --scene: #dcc0c0; --accent: #946060; }
+
+    .music-control {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      display: none;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .92);
+      color: var(--green);
+      box-shadow: 0 8px 24px rgba(31, 48, 39, .18);
+      font-size: 16px;
+    }
+
+    .music-control.visible { display: grid; }
+
+    .decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snow {
+      position: absolute;
+      top: -20px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.78);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translate3d(var(--drift, 30px), calc(100vh + 40px), 0) rotate(180deg); }
+    }
+
+    .stage {
+      position: relative;
+      width: min(720px, 86%);
+      height: min(550px, 78vh);
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+    }
+
+    .envelope-wrap {
+      position: absolute;
+      width: 520px;
+      max-width: 88%;
+      height: 340px;
+      transition: opacity .55s, transform .55s;
+      z-index: 3;
+    }
+
+    .stage.open .envelope-wrap {
+      opacity: 0;
+      transform: translateY(100px) scale(.92);
+      pointer-events: none;
+    }
+
+    .envelope {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: #e8ddca;
+      box-shadow: 0 24px 60px rgba(52,61,55,.24);
+      overflow: hidden;
+    }
+
+    .envelope:before,
+    .envelope:after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      width: 67%;
+      height: 78%;
+      background: #f3eadb;
+      border-top: 1px solid rgba(120,95,65,.12);
+    }
+    .envelope:before { left: 0; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+    .envelope:after { right: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+
+    .flap {
+      position: absolute;
+      z-index: 3;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 58%;
+      background: #ede3d2;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+    }
+
+    .seal {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 50%;
+      width: 78px;
+      height: 78px;
+      transform: translate(-50%, -32%);
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #f8eaca;
+      background: var(--red);
+      box-shadow:
+        inset 0 0 0 5px rgba(255,255,255,.13),
+        0 8px 18px rgba(89,41,31,.28);
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+    }
+
+    .seal:after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 50%;
+    }
+
+    .seal:hover { transform: translate(-50%, -32%) scale(1.05); }
+
+    .letter {
+      position: absolute;
+      width: 580px;
+      max-width: 92%;
+      min-height: 470px;
+      padding: 46px 54px 38px;
+      border-radius: 4px;
+      background:
+        linear-gradient(rgba(128,110,83,.06) 1px, transparent 1px) 0 0 / 100% 28px,
+        var(--paper);
+      color: var(--ink);
+      box-shadow: 0 25px 70px rgba(45,58,50,.24);
+      opacity: 0;
+      transform: translateY(35px) scale(.94);
+      transition: opacity .65s .2s, transform .65s .2s;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .stage.open .letter {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .letter:before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(181,151,98,.22);
+      pointer-events: none;
+    }
+
+    .letter-date {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 18px;
+      color: #a18d69;
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      text-align: right;
+    }
+
+    .letter h2 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 15px;
+      color: var(--accent, var(--green));
+      font-family: "Playfair Display", serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.08;
+      text-align: center;
+    }
+
+    .letter-greeting {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 12px;
+      font-family: "Caveat", cursive;
+      font-size: 26px;
+      color: #6b5544;
+    }
+
+    .letter-message {
+      position: relative;
+      z-index: 1;
+      min-height: 145px;
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: "Caveat", cursive;
+      font-size: 23px;
+      line-height: 1.25;
+    }
+
+    .letter-signature {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+      text-align: right;
+      font-family: "Caveat", cursive;
+      font-size: 26px;
+      color: #6b5544;
+    }
+
+    .photo {
+      display: none;
+      position: absolute;
+      z-index: 3;
+      right: 28px;
+      top: 26px;
+      width: auto;
+      height: auto;
+      max-width: 96px;
+      max-height: 96px;
+      object-fit: contain;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .photo.visible { display: block; }
+
+    @media (max-width: 900px) {
+      .stage { width: 92%; }
+      .letter { min-height: 430px; padding: 38px 42px 32px; }
+    }
+
+    @media (max-width: 700px) {
+      .app { display: block; }
+      .preview { height: 520px; min-height: 520px; }
+      .stage { height: 440px; width: 94%; }
+      .letter { width: 92%; min-height: 390px; padding: 32px 28px 24px; }
+      .letter h2 { font-size: 30px; }
+      .letter-greeting { font-size: 22px; }
+      .letter-message { min-height: 115px; font-size: 20px; }
+      .letter-signature { font-size: 22px; }
+      .envelope-wrap { height: 280px; }
+      .photo { max-width: 72px; max-height: 72px; right: 18px; top: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="preview" id="preview" data-theme="snow">
+      <div class="decor" id="decor" aria-hidden="true"></div>
+      <div class="stage" id="stage">
+        <div class="envelope-wrap">
+          <div class="envelope">
+            <div class="flap"></div>
+            <button class="seal" id="openBtn" type="button" aria-label="Abrir carta">N</button>
+          </div>
+        </div>
+
+        <article class="letter" id="letter">
+          <div class="letter-date">Una sorpresa navideña</div>
+          <h2 id="previewTitle">Feliz Navidad Sonsita</h2>
+          <p class="letter-greeting" id="previewGreeting">Querida Isa</p>
+          <p class="letter-message" id="previewMessage">Te quiero desear una muy feliz navidad, deseo que todos tus sueños se cumplan y que la pases muy bien. Discúlpame por tener que aguantar todo lo que han estado diciendo de mí. No sabes como me gustaría poder ir, abrazarte y pasar la noche junto a ti; eres una chica muy valiente y fuerte, sé que eres capaz de lograr todo lo que te propones.
+Te deseo lo mejor Isa, sabes que siempre vas a contar conmigo y que estaré para cualquier cosa que necesites. 
+Feliz Navidad, te quiero muuuucho🐮.</p>
+          <div class="letter-signature" id="previewSignature">Con cariño, tu chipito</div>
+          <img class="photo" id="previewPhoto" alt="Foto de recuerdo">
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <audio id="backgroundMusic" loop preload="auto" playsinline>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+  <button class="music-control" id="musicControl" type="button" aria-label="Activar o pausar musica">♪</button>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const backgroundMusic = document.getElementById("backgroundMusic");
+    const musicControl = document.getElementById("musicControl");
+    backgroundMusic.volume = 1;
+
+    function playMusic() {
+      return backgroundMusic.play();
+    }
+
+    function updateMusicButton() {
+      musicControl.textContent = backgroundMusic.paused ? "▶" : "Ⅱ";
+      musicControl.setAttribute(
+        "aria-label",
+        backgroundMusic.paused ? "Reproducir musica" : "Pausar musica"
+      );
+    }
+
+    function createSnow() {
+      const decor = document.getElementById("decor");
+      decor.innerHTML = "";
+      for (let i = 0; i < 38; i++) {
+        const snow = document.createElement("span");
+        snow.className = "snow";
+        snow.style.left = `${Math.random() * 100}%`;
+        snow.style.animationDuration = `${7 + Math.random() * 8}s`;
+        snow.style.animationDelay = `${-Math.random() * 12}s`;
+        snow.style.opacity = .35 + Math.random() * .55;
+        snow.style.transform = `scale(${.5 + Math.random()})`;
+        snow.style.setProperty("--drift", `${-40 + Math.random() * 80}px`);
+        decor.appendChild(snow);
+      }
+    }
+
+    document.getElementById("openBtn").addEventListener("click", () => {
+      stage.classList.add("open");
+      musicControl.classList.add("visible");
+      playMusic().then(updateMusicButton).catch(updateMusicButton);
+    });
+
+    musicControl.addEventListener("click", () => {
+      if (backgroundMusic.paused) {
+        playMusic().then(updateMusicButton).catch(updateMusicButton);
+      } else {
+        backgroundMusic.pause();
+        updateMusicButton();
+      }
+    });
+
+    createSnow();
+  </script>
+</body>
+</html>
